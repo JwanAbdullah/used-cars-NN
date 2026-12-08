@@ -1,0 +1,22 @@
+Loaded 2141 rows x 35 columns from syarah_2026_raw.csv
+Make: fixed 47 Arabic values; Model: fixed 42 Arabic values (both taken from the English URL slug)
+Brand_Origin counts: {'Japanese': 768, 'Korean': 600, 'Chinese': 455, 'European': 157, 'American': 156, 'Other': 5}
+  makes mapped to Other: ['Ashok Leyiland', 'CMC', 'Victory']
+Color: 42 raw spellings -> {'Grey_Silver': 846, 'White': 838, 'Black': 184, 'Blue': 129, 'Brown_Beige_Gold': 76, 'Red': 52, 'Other': 16}
+Premium flags (cars with flag=1): {'Has_Sunroof': 499, 'Has_Panorama': 300, 'Has_Leather': 451, 'Has_Power_Seats': 484, 'Has_Seat_Heat_Cool': 145, 'Has_Memory_Seats': 83, 'Has_Camera_360': 145, 'Has_Auto_AC': 564, 'Has_Keyless': 328, 'Has_Navigation': 43, 'Has_LED_Lamps': 194, 'Has_ADAS': 99, 'Has_Smartphone': 94, 'Has_Paddle_Shift': 198}
+Split: {'train': 1498, 'test': 322, 'val': 321}
+Make: 48 values -> kept 23 with >= 15 cars (95.2% of cars), rest -> 'Other'
+Model: 229 values -> kept 39 with >= 15 cars (71.0% of cars), rest -> 'Other'
+
+Clean-data checks:
+  [PASS] no missing values in model columns
+  [PASS] no Arabic text left in model columns
+  [PASS] no duplicate listings
+  [PASS] no duplicate cars (all attributes identical)
+  [PASS] price in plausible range (> 1,000 SAR)
+  [PASS] mileage in plausible range (0 - 1,000,000 km)
+  [PASS] engine size > 0 L
+  [PASS] year 1980 - 2027
+  [PASS] every listing has a feature list
+
+X: 111 features  |  train 1498, val 321, test 322
