@@ -1,0 +1,48 @@
+Syarah Used-Car Raw Data -- Data Quality Report
+Generated: 2026-12-08T20:39:48.914232+00:00
+Total rows: 2141
+
+Missing values per column:
+  Make: 0 missing (0.0%)
+  Type: 0 missing (0.0%)
+  Year: 0 missing (0.0%)
+  Origin: 0 missing (0.0%)
+  Color: 0 missing (0.0%)
+  Options: 18 missing (0.8%)
+  Engine_Size: 0 missing (0.0%)
+  Fuel_Type: 0 missing (0.0%)
+  Gear_Type: 0 missing (0.0%)
+  Mileage: 0 missing (0.0%)
+  Region: 0 missing (0.0%)
+  Price: 0 missing (0.0%)
+  Negotiable: 2141 missing (100.0%)
+  listing_id: 0 missing (0.0%)
+  scraped_at: 0 missing (0.0%)
+  source_url: 0 missing (0.0%)
+  Body_Type: 0 missing (0.0%)
+  Interior_Color: 0 missing (0.0%)
+  Cylinders: 0 missing (0.0%)
+  Drivetrain_Type: 0 missing (0.0%)
+  Doors: 1326 missing (61.9%)
+  Seats: 0 missing (0.0%)
+  Number_of_Keys: 0 missing (0.0%)
+  Dealer_Name: 1401 missing (65.4%)
+  List_Date: 0 missing (0.0%)
+  Lot_Age_Days: 0 missing (0.0%)
+  Options_Full_List: 0 missing (0.0%)
+  Finance_Monthly_Payment_Est: 921 missing (43.0%)
+  Finance_First_Payment: 921 missing (43.0%)
+  Finance_Last_Payment: 921 missing (43.0%)
+  Finance_Installment_Period_Months: 921 missing (43.0%)
+  Discount_Amount_SAR: 953 missing (44.5%)
+  Warranty_Price: 0 missing (0.0%)
+  Warranty_VAT: 0 missing (0.0%)
+  Warranty_Price_With_VAT: 0 missing (0.0%)
+
+Listings with no price: 0 (0.0%)
+Listings with no Negotiable value: 2141 (100.0%) -- field not exposed anywhere on Syarah, see README
+
+Unusual values (reported only, not fixed):
+  Price under 1,000 SAR: 0 listing(s)
+  Mileage over 1,000,000 km: 0 listing(s)
+  Year outside 1980-2027: 0 listing(s)
