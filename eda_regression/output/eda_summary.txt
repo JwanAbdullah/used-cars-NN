@@ -1,0 +1,68 @@
+EDA on training split: 1498 cars (of 2141 total)
+
+Price (SAR), training split:
+  mean 59,406 | median 53,000 | std 25,109
+  min 25,500 | max 118,000 | skewness 0.72
+  log(price) skewness 0.18
+
+Correlation with price (training split), strongest first:
+  Engine_Size        +0.64
+  Has_Power_Seats    +0.47
+  Seats              +0.36
+  Luxury_Score       +0.35
+  Has_Sunroof        +0.31
+  Mileage            -0.27
+  Cylinders          +0.26
+  Has_Panorama       +0.19
+  Has_ADAS           +0.18
+  Has_Camera_360     +0.13
+  Has_Keyless        -0.04
+  Car_Age            -0.02
+  Has_Leather        +0.01
+
+Median price by car age (training split):
+  age  0: n=  59  median 76,500 SAR
+  age  1: n= 312  median 55,600 SAR
+  age  2: n= 515  median 49,500 SAR
+  age  3: n= 355  median 51,300 SAR
+  age  4: n= 125  median 58,000 SAR
+  age  5: n=  82  median 57,500 SAR
+  age  6: n=  20  median 49,250 SAR
+  age  7: n=  24  median 61,600 SAR
+  age  8: n=   4  median 79,800 SAR
+  age  9: n=   1  median 61,500 SAR
+  age 10: n=   1  median 58,800 SAR
+
+Design matrix: 111 features + intercept, rank 111
+  Note: the Make_Grp and Brand_Origin dummies are linearly dependent (each kept make has one origin). Predictions are unaffected; the intercept and those dummy coefficients are not unique individually. Numeric and Has_* coefficients are unique.
+
+Linear regression baseline metrics:
+  split         MAE              MSE       RMSE      R2   MAPE%
+  train       5,287       55,036,437      7,419   0.913     9.5
+  val         5,463       58,310,022      7,636   0.906     9.3
+  test        6,261       78,937,486      8,885   0.862    11.2
+  negative price predictions on test: 0
+
+Linear-regression effects in real units (holding all other features fixed):
+  Car_Age        -3,398 SAR per extra year of age
+  Mileage          -919 SAR per extra 10,000 km
+  Engine_Size    +6,968 SAR per extra 0.5 L of engine
+  Cylinders      -9,225 SAR per 2 extra cylinders
+  Seats          +2,886 SAR per extra seat
+
+Mean LR error by car age (test), thousand SAR:
+  age  0: n=  8  mean error   -6.0k  mean |error|   9.1k
+  age  1: n= 78  mean error   +0.9k  mean |error|   5.1k
+  age  2: n=103  mean error   -0.1k  mean |error|   5.3k
+  age  3: n= 85  mean error   +0.1k  mean |error|   6.2k
+  age  4: n= 22  mean error   +2.1k  mean |error|   6.2k
+  age  5: n= 14  mean error   -4.5k  mean |error|  11.5k
+  age  6: n=  8  mean error   +0.2k  mean |error|  12.8k
+  age  7: n=  2  mean error   +1.7k  mean |error|   8.0k
+  age  8: n=  1  mean error  +53.7k  mean |error|  53.7k
+  age  9: n=  1  mean error   +2.4k  mean |error|   2.4k
+
+LR test error by price band:
+  <50k      n=148  MAE    4,932  MAPE  12.9%
+  50-100k   n=153  MAE    6,834  MAPE   9.6%
+  100-150k  n= 21  MAE   11,456  MAPE  10.5%

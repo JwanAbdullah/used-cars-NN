@@ -1,0 +1,137 @@
+Linear regression model (fitted on the training split)
+Price_hat = b0 + sum_j (b_j * x_j)
+Numeric x_j are standardized (z-scores); one-hot / binary x_j are 0 or 1.
+
+b0 (intercept) = 77,835 SAR
+  Note: Make_Grp and Brand_Origin dummies are linearly dependent (every kept make
+  belongs to exactly one origin), so the intercept and the Make/Brand_Origin
+  coefficients are not unique on their own -- only their sum for a given car is.
+  The numeric and Has_* coefficients ARE unique and can be read directly.
+
+Numeric features (effect of +1 standard deviation):
+  Car_Age            -4,831 SAR
+  Mileage            -4,076 SAR
+  Engine_Size        +8,196 SAR
+  Cylinders          -2,273 SAR
+  Seats              +2,648 SAR
+  Luxury_Score          +59 SAR
+
+All coefficients, largest absolute value first:
+  Brand_Origin_Chinese                        -49,324
+  Brand_Origin_Other                          -42,070
+  Brand_Origin_American                       -32,521
+  Make_Grp_Suzuki                             -29,363
+  Model_Grp_jetour-t2                         +27,581
+  Body_Type_Other                             +23,671
+  Model_Grp_hyundai-grand-i10                 -22,754
+  Make_Grp_Mitsubishi                         -22,470
+  Make_Grp_Ford                               +21,877
+  Model_Grp_nissan-sunny                      -21,720
+  Model_Grp_kia-pegas                         -20,711
+  Model_Grp_toyota-yaris                      -19,041
+  Model_Grp_chevrolet-captiva                 -17,768
+  Make_Grp_Chevrolet                          +16,267
+  Model_Grp_toyota-rav4                       +16,041
+  Make_Grp_Peugeot                            -15,454
+  Brand_Origin_Korean                         -15,364
+  Make_Grp_Jetour                             +15,297
+  Model_Grp_toyota-corolla                    -15,082
+  Make_Grp_Haval                              +14,689
+  Brand_Origin_European                       -13,662
+  Make_Grp_Mazda                              -13,117
+  Make_Grp_Changan                            +12,935
+  Make_Grp_Nissan                             -12,680
+  Model_Grp_ford-taurus                       +12,192
+  Make_Grp_Other                              +12,136
+  Make_Grp_Isuzu                              -11,799
+  Model_Grp_toyota-rush                       -11,549
+  Make_Grp_GAC                                +11,284
+  Model_Grp_ford-explorer                     +11,115
+  Region_Najran                               +10,966
+  Model_Grp_hyundai-accent                    -10,673
+  Body_Type_Hatchback                         -10,232
+  Make_Grp_Renault                            -10,206
+  Model_Grp_nissan-kicks                      -10,027
+  Make_Grp_MG                                  +9,278
+  Model_Grp_geely-coolray                      +8,967
+  Model_Grp_kia-k3                             -8,892
+  Make_Grp_Chery                               +8,734
+  Origin_Other                                 +8,509
+  Has_Power_Seats                              +8,342
+  Model_Grp_renault-express                    -8,332
+  Engine_Size                                  +8,196
+  Model_Grp_suzuki-dzire                       -8,104
+  Gear_Type_Manual                             -7,010
+  Make_Grp_Geely                               +6,739
+  Fuel_Type_Hybrid                             +6,649
+  Model_Grp_jmc-vigus                          -6,505
+  Color_Group_Other                            +6,229
+  Body_Type_Crossovers                         -6,069
+  Model_Grp_geely-gx3-pro                      -6,056
+  Region_Dammam                                +5,977
+  Make_Grp_Volkswagen                          +5,637
+  Model_Grp_toyota-fortuner                    +5,509
+  Model_Grp_isuzu-d-max                        +5,312
+  Drivetrain_4WD                               +5,138
+  Model_Grp_hyundai-tucson                     +4,971
+  Car_Age                                      -4,831
+  Model_Grp_chery-tiggo-4-pro                  -4,385
+  Model_Grp_kia-cerato                         -4,344
+  Has_ADAS                                     +4,317
+  Model_Grp_gac-gs3                            -4,156
+  Mileage                                      -4,076
+  Drivetrain_AWD                               +3,856
+  Model_Grp_hyundai-kona                       -3,790
+  Model_Grp_haval-jolion                       +3,758
+  Has_Memory_Seats                             +3,685
+  Make_Grp_Honda                               -3,681
+  Region_Jeddah                                +3,667
+  Model_Grp_nissan-xtrail                      -3,544
+  Model_Grp_kia-sportage                       +3,309
+  Has_Sunroof                                  +3,309
+  Has_Camera_360                               +3,239
+  Model_Grp_hyundai-elantra                    -3,220
+  Has_Auto_AC                                  +3,019
+  Fuel_Type_Diesel                             +3,001
+  Model_Grp_ford-territory                     +2,964
+  Model_Grp_geely-emgrand                      -2,798
+  Make_Grp_Toyota                              -2,755
+  Body_Type_Van                                +2,706
+  Seats                                        +2,648
+  Model_Grp_volkswagen-t-roc                   -2,326
+  Color_Group_Red                              -2,323
+  Cylinders                                    -2,273
+  Make_Grp_JMC                                 +2,178
+  Body_Type_Pickup                             +2,143
+  Gear_Type_CVT                                -2,062
+  Model_Grp_faw-bestune-t77                    +1,857
+  Color_Group_Brown_Beige_Gold                 +1,807
+  Has_Navigation                               +1,807
+  Make_Grp_Kia                                 -1,725
+  Model_Grp_hyundai-sonata                     +1,571
+  Has_Leather                                  -1,426
+  Color_Group_Blue                             -1,420
+  Origin_GCC                                   -1,217
+  Drivetrain_RWD                                 +977
+  Has_Seat_Heat_Cool                             +946
+  Color_Group_Black                              +916
+  Model_Grp_mazda-6                              -871
+  Model_Grp_toyota-camry                         +763
+  Body_Type_SUV                                  +737
+  Model_Grp_volkswagen-teramont                  +726
+  Has_Panorama                                   +509
+  Has_Keyless                                    +477
+  Model_Grp_suzuki-baleno                        -290
+  Has_LED_Lamps                                  +284
+  Has_Paddle_Shift                               +238
+  Has_Smartphone                                 -195
+  Make_Grp_FAW                                   -161
+  Luxury_Score                                    +59
+  Color_Group_White                               -37
+
+Effects in real units (holding all other features fixed):
+  Car_Age        -3,398 SAR per extra year of age
+  Mileage          -919 SAR per extra 10,000 km
+  Engine_Size    +6,968 SAR per extra 0.5 L of engine
+  Cylinders      -9,225 SAR per 2 extra cylinders
+  Seats          +2,886 SAR per extra seat
