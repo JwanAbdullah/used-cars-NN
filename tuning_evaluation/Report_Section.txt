@@ -1,0 +1,22 @@
+Results, Evaluation, and Recommendations
+
+Experimental design
+The supplied used-car dataset contains 2,141 observations and 111 encoded input features. We retained Member 1's fixed split: 1,498 training, 321 validation and 322 test observations. All input arrays were checked for finite values and matching feature/target lengths. This is an input integrity check, not a new audit of raw-data cleaning. Numerical features were already standardized in the supplied dataset. Target prices were standardized using the training mean and standard deviation only; all reported prediction metrics were converted back to SAR.
+
+Hyperparameter tuning
+We reused Member 3's NumPy neural-network implementation with two ReLU hidden layers, a linear output, MSE loss, He initialization and Adam optimization. Nine configurations crossed hidden-layer widths (32,16), (64,32), (128,64) with learning rates 0.0001, 0.001 and 0.01. Every run used seed 42, batch size 64, a maximum of 500 epochs and early-stopping patience of 40 epochs. Validation MSE selected both the checkpoint within each run and the final configuration. Test results were computed only after this selection. No dropout or L2 penalty was added.
+
+Selected configuration and early stopping
+The selected architecture was 111 → 64 → 32 → 1, with learning rate 0.01. Its best validation epoch was 108; training ended at epoch 148. The best checkpoint was restored rather than using the last epoch. The best validation RMSE was 6,463.47 SAR compared with 6,581.86 SAR at the last epoch. At the best epoch, training MSE was 0.005751 and validation MSE was 0.066306, both on the standardized target. Restoring the checkpoint improved validation performance relative to the last epoch; this is not a separate controlled experiment against training without early stopping.
+
+Final evaluation
+On the 322 test observations, the selected neural network achieved MAE 5,546.02 SAR, MSE 71,965,953.15 SAR², RMSE 8,483.27 SAR and R² 0.8738. Ordinary least squares, fitted on the same training features with an intercept, achieved MAE 6,261.30 SAR, MSE 78,937,486.45 SAR², RMSE 8,884.68 SAR and R² 0.8615. The neural network reduced test RMSE by 4.52% relative to linear regression. The linear baseline was refitted with centered NumPy least squares and an explicit rank tolerance of 1e-12 because some encoded columns are linearly dependent. Its test RMSE differs from Member 2's supplied baseline by 0.000000 SAR.
+
+Interpretation of the figures
+The actual-versus-predicted plot compares test predictions with the dashed identity line; deviations from that line represent prediction errors. The residual plot uses predicted minus actual price, so positive values indicate overestimation and negative values indicate underestimation. The training/validation plot shows every executed epoch, including the patience interval after the selected checkpoint. Its losses use standardized-price units and should not be confused with test MSE in SAR². The underlying values are supplied in training_history.csv.
+
+Recommendations and limitations
+For this split and search grid, the neural network provides the lower test RMSE and captures relationships that an additive linear model cannot represent. Keep linear regression as an interpretable reference. The result supports the selected configuration within this nine-run experiment; it does not establish universal superiority or statistical significance. A single seed and one validation split limit robustness. Future work should use repeated seeds or nested cross-validation, investigate large residuals and price segments, and evaluate on newer listings from an independent holdout before deployment. The supplied project already contains test evaluations, so this is a reproducible comparison on an existing holdout rather than a newly collected blind test. Preprocessing was inherited unchanged for compatibility; categorical vocabulary/grouping in the supplied preparation code uses full-data information, which should be fitted on training data only in a future strict end-to-end evaluation.
+
+Metric definitions
+For error e = predicted minus actual: MAE = mean(|e|), MSE = mean(e²), RMSE = sqrt(MSE), and R² = 1 − sum(e²)/sum((actual − mean(actual))²). Lower MAE/MSE/RMSE and higher R² indicate better predictive performance.

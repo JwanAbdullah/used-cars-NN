@@ -1,0 +1,12 @@
+{
+  "dataset_sha256": "c7ca5273360a6b4adbcd3ae7d71cba985885dee62767c1aa0bcf464041dfa951",
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "pandas": "3.0.1",
+  "split_sizes": {
+    "train": 1498,
+    "val": 321,
+    "test": 322
+  },
+  "finite_inputs": true
+}

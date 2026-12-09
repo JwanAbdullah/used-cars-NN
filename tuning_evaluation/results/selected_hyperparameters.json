@@ -1,0 +1,21 @@
+{
+  "run": "64_32_lr0.01",
+  "hidden_1": 64,
+  "hidden_2": 32,
+  "learning_rate": 0.01,
+  "best_epoch": 108,
+  "epochs_run": 148,
+  "best_val_MSE_standardized": 0.06630620402691899,
+  "val_RMSE_SAR": 6463.474285766958,
+  "last_val_RMSE_SAR": 6581.856044508902,
+  "stopped_early": true,
+  "seed": 42,
+  "batch_size": 64,
+  "max_epochs": 500,
+  "patience": 40,
+  "optimizer": "Adam",
+  "target_mean": 59406.44192256342,
+  "target_std": 25100.879714468545,
+  "input_features": 111,
+  "regularization": "Early stopping; no dropout or L2"
+}

@@ -9,6 +9,7 @@ and compare a neural network against a linear-regression baseline.
 2. [Part 1 — Dataset and Preparation](#part-1--dataset-and-preparation-member-1) (`data_prep/`)
 3. [Part 2 — Exploratory Analysis and Linear Regression](#part-2--exploratory-analysis-and-linear-regression-member-2) (`eda_regression/`)
 4. [Part 3 — Neural Network and Backpropagation](#part-3--neural-network-and-backpropagation-member-3) (`neural_network/`)
+5. [Part 4 — Tuning and Evaluation](#part-4--tuning-and-evaluation-member-4) (`tuning_evaluation/`)
 
 ---
 
@@ -492,3 +493,97 @@ tree-based models could be tested in a future extension.
 - The residuals are generally centered around zero, indicating no large overall bias.
 - The residual spread becomes larger for more expensive cars, and several outliers have
   relatively large errors. This explains why RMSE is higher than MAE.
+
+---
+
+## Part 4 — Tuning and Evaluation (Member 4)
+
+The full report with all tables and graphs is in `tuning_evaluation/Member4_Report.html`
+(open it in a browser). Copy-ready report text is in `tuning_evaluation/Report_Section.txt`.
+
+### Run
+
+From the repository root (needs `numpy` and `pandas`, no network access):
+
+```bash
+python tuning_evaluation/run_evaluation.py   # 9 tuning runs + final evaluation
+python tuning_evaluation/build_report.py     # rebuilds Member4_Report.html
+```
+
+Part 4 reuses Part 1's prepared data and Part 3's network **unchanged**. Copies are kept in
+`tuning_evaluation/inputs/` and `tuning_evaluation/member3_network.py` so the folder runs
+on its own.
+
+### Hyperparameter search
+
+Nine configurations: hidden-layer widths (32, 16), (64, 32), (128, 64) × learning rates
+0.0001, 0.001, 0.01. Every run used seed 42, batch size 64, Adam, MSE loss on the
+standardized target, up to 500 epochs, and early stopping with patience 40.
+**The configuration was selected by validation error only**; the test set was used once,
+after the selection.
+
+| Hidden layers | Learning rate | Best epoch | Epochs run | Validation RMSE (SAR) |
+|---|---:|---:|---:|---:|
+| **64, 32** | **0.01** | **108** | **148** | **6,463** |
+| 32, 16 | 0.0001 | 365 | 405 | 6,751 |
+| 32, 16 | 0.001 | 39 | 79 | 6,754 |
+| 32, 16 | 0.01 | 11 | 51 | 6,777 |
+| 128, 64 | 0.01 | 26 | 66 | 6,962 |
+| 128, 64 | 0.001 | 32 | 72 | 7,044 |
+| 128, 64 | 0.0001 | 130 | 170 | 7,134 |
+| 64, 32 | 0.001 | 32 | 72 | 7,362 |
+| 64, 32 | 0.0001 | 262 | 302 | 7,407 |
+
+**Selected model:** `111 → 64 ReLU → 32 ReLU → 1 linear`, learning rate 0.01. Training
+stopped at epoch 148 and the best checkpoint (epoch 108) was restored: validation RMSE
+6,463 SAR instead of 6,582 SAR at the last epoch. No dropout or L2 penalty was added.
+
+### Final evaluation
+
+| Model | Split | MAE (SAR) | MSE | RMSE (SAR) | R² | MAPE |
+|---|---|---:|---:|---:|---:|---:|
+| Neural network (tuned) | Train | 1,398 | 3,623,576 | 1,904 | 0.994 | 2.8% |
+| Neural network (tuned) | Validation | 4,306 | 41,776,500 | 6,463 | 0.933 | 7.0% |
+| **Neural network (tuned)** | **Test** | **5,546** | **71,965,953** | **8,483** | **0.874** | **9.5%** |
+| Linear regression | Train | 5,287 | 55,036,437 | 7,419 | 0.913 | 9.5% |
+| Linear regression | Validation | 5,463 | 58,310,022 | 7,636 | 0.906 | 9.3% |
+| **Linear regression** | **Test** | **6,261** | **78,937,486** | **8,885** | **0.862** | **11.2%** |
+
+On the 322 test cars, the tuned neural network reduces RMSE by **4.5%** compared with
+linear regression (8,483 vs 8,885 SAR) and raises R² from 0.862 to 0.874. The linear
+baseline was refitted in Part 4 and matches Part 2's numbers exactly.
+
+**Part 3 vs Part 4.** Part 3's setup (64, 32 with learning rate 0.001) is one of the nine
+runs above and gives the same validation RMSE (7,362 SAR). The tuned model has a lower
+validation RMSE (6,463 SAR) but a slightly higher test RMSE (8,483 vs 8,277 SAR) than the
+Part 3 run. The two are separate experiments; Part 4's choice was made on validation
+data only.
+
+### Limitations
+
+- One seed and one validation split; repeated seeds or cross-validation would make the
+  comparison more robust.
+- Preprocessing was inherited unchanged from Part 1; its category grouping uses the full
+  dataset and should be fitted on the training set only in a strict end-to-end evaluation.
+- The saved weights expect Part 1's exact 111-feature order.
+
+### Outputs (`tuning_evaluation/`)
+
+| File | What it is |
+|---|---|
+| `Member4_Report.html` | Full report: tuning, final evaluation, comparison tables and graphs |
+| `Report_Section.txt` | Copy-ready report text |
+| `README.txt` | Reproduction notes |
+| `run_evaluation.py` | Runs the 9 configurations, selects on validation, evaluates the neural network and linear regression |
+| `build_report.py` | Builds `Member4_Report.html` from `results/` |
+| `member3_network.py` | Copy of Part 3's `neural_network.py` (unchanged) |
+| `inputs/` | Copies of Part 1's `dataset.npz` and `preprocessing_meta.json`, and Part 2's `lr_metrics.json` |
+| `results/tuning_results.csv` | All 9 runs ranked by validation RMSE |
+| `results/<run>_history.csv` | Training and validation loss per epoch for each run |
+| `results/selected_hyperparameters.json` | Selected configuration and early-stopping details |
+| `results/metrics.json`, `results/model_comparison.csv` | MAE, MSE, RMSE, R², MAPE for both models on every split |
+| `results/train_predictions.csv`, `val_predictions.csv`, `test_predictions.csv` | Actual price, both models' predictions and errors for every car |
+| `results/training_history.csv` | Loss curves of the selected run |
+| `results/training_validation_loss.svg`, `actual_vs_predicted.svg`, `residuals.svg` | Figures |
+| `results/selected_model.npz`, `results/linear_model.npz` | Fitted weights |
+| `results/run_manifest.json` | Dataset hash, Python and library versions, split sizes |
