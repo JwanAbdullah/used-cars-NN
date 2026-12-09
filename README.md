@@ -8,6 +8,7 @@ and compare a neural network against a linear-regression baseline.
 1. [Data collection](#data-collection) — scraping Syarah (`scrape_syarah.py`, `syarah_2026_raw.csv`)
 2. [Part 1 — Dataset and Preparation](#part-1--dataset-and-preparation-member-1) (`data_prep/`)
 3. [Part 2 — Exploratory Analysis and Linear Regression](#part-2--exploratory-analysis-and-linear-regression-member-2) (`eda_regression/`)
+4. [Part 3 — Neural Network and Backpropagation](#part-3--neural-network-and-backpropagation-member-3) (`neural_network/`)
 
 ---
 
@@ -235,8 +236,6 @@ neural network. All exploratory plots use the **training split only**.
 
 **The neural network has to beat test R² = 0.862 and MAE = 6,261 SAR.**
 
----
-
 ### Report section: Exploratory Analysis and Linear Regression
 
 #### 1. Price distribution
@@ -346,3 +345,150 @@ Engine size, equipment level, seats and mileage are the clearest price drivers, 
 car age matters once the other features are held fixed. The linear regression is a
 **strong baseline (test R² = 0.862, MAE = 6,261 SAR)**. The non-linear patterns and
 the larger errors on expensive and rare cars are where a neural network could improve.
+
+
+---
+
+## Part 3 — Neural Network and Backpropagation (Member 3)
+
+The neural network uses the same 111 encoded and scaled features, train/validation/test
+split, and target variable as the linear-regression baseline. The eight original features
+shown in the exploratory graphs were selected for interpretability; they were not the only
+features used by the regression or neural-network models.
+
+### Run the model
+
+From the repository root:
+
+```bash
+python neural_network/neural_network.py
+```
+
+The implementation uses NumPy so the forward pass, loss, backpropagation, and parameter
+updates are visible rather than hidden inside a machine-learning library.
+
+### Neural-network architecture
+
+```text
+111 input features → 64 ReLU neurons → 32 ReLU neurons → 1 linear output
+```
+
+The input layer contains the 111 features produced by Part 1. The hidden layers use the
+rectified linear unit (ReLU):
+
+$$
+\operatorname{ReLU}(z)=\max(0,z)
+$$
+
+The output layer is linear because the target is a continuous price in SAR. A sigmoid
+activation is not appropriate because it restricts the output to values between 0 and 1.
+
+### Target scaling
+
+The input features are already scaled by Part 1. The target price is standardized using
+the training-set mean and standard deviation only:
+
+$$
+y_{\text{scaled}}
+=
+\frac{y-\mu_{\text{train}}}
+{\sigma_{\text{train}}}
+$$
+
+Predictions are converted back to SAR before calculating the final evaluation metrics.
+This keeps the neural-network updates numerically stable and prevents validation or test
+information from entering preprocessing.
+
+### Loss function
+
+The network minimizes mean squared error (MSE):
+
+$$
+L(\theta)
+=
+\frac{1}{m}
+\sum_{i=1}^{m}
+\left(\hat{y}_i-y_i\right)^2
+$$
+
+Here, $\theta$ represents all weights and biases, $y_i$ is the actual price, and
+$\hat{y}_i$ is the predicted price.
+
+### Training and backpropagation
+
+For each mini-batch, the code:
+
+1. Performs a forward pass through the two hidden layers and output layer.
+2. Calculates the MSE loss.
+3. Uses `NeuralNetwork.backward()` to apply the chain rule and calculate the gradients
+   of the loss with respect to every weight and bias.
+4. Uses ADAM to update the parameters in the negative-gradient direction.
+
+The update follows the gradient-descent principle:
+
+$$
+\theta_{k+1}
+=
+\theta_k
+-
+\eta\nabla L(\theta_k)
+$$
+
+where the learning rate is $\eta=0.001$. The model uses mini-batches of 64 cars and
+allows up to 500 epochs.
+
+### Validation and early stopping
+
+The validation set is used to select the best point during training. Training stopped at
+epoch 72 because the validation loss had not improved for the patience period. The model
+restored the parameters from **epoch 32**, which had the lowest validation loss.
+
+The continued decrease in training loss after epoch 32 while validation loss remained
+almost constant indicates mild overfitting. The test set was kept separate for the final
+evaluation.
+
+### Neural-network results
+
+| Split | MAE (SAR) | MSE | RMSE (SAR) | R² | MAPE |
+|---|---:|---:|---:|---:|---:|
+| Train | 2,499 | 11,769,063 | 3,430 | 0.982 | 4.5% |
+| Validation | 4,694 | 54,205,845 | 7,362 | 0.913 | 7.7% |
+| **Test** | **5,316** | **68,509,873** | **8,277** | **0.880** | **9.3%** |
+
+On unseen test cars, the neural network's predictions are off by approximately **5,316 SAR
+on average**. The test $R^2$ of **0.880** means that the model explains approximately
+88% of the variation in the test-set prices.
+
+### Comparison with the linear-regression baseline
+
+Both models use the same 111 processed features, so this is a model comparison rather
+than a feature-count comparison:
+
+| Model | Test MAE (SAR) | Test RMSE (SAR) | Test R² |
+|---|---:|---:|---:|
+| Linear regression | 6,261 | 8,885 | 0.862 |
+| Neural network | **5,316** | **8,277** | **0.880** |
+
+The neural network improves the test MAE by approximately **945 SAR** and increases the
+test $R^2$$ by **0.018**. Therefore, it performs slightly better than the linear baseline
+on this dataset. This does not prove that a neural network is the best possible model;
+tree-based models could be tested in a future extension.
+
+### Outputs (`neural_network/output/`)
+
+| File | What it is |
+|---|---|
+| `nn_metrics.json` | Train, validation, and test MAE, MSE, RMSE, R², and MAPE |
+| `nn_predictions_test.csv` | Actual price, predicted price, error, and absolute error for every test car |
+| `training_history.csv` | Training and validation loss for each epoch |
+| `training_validation_loss.png` | Loss curves and best epoch marker |
+| `nn_actual_vs_predicted.png` | Test-set actual-versus-predicted price plot |
+| `nn_residuals.png` | Test-set residual plot |
+
+### Interpretation of the diagnostic plots
+
+- The actual-versus-predicted points mostly follow the perfect-prediction line, showing a
+  strong relationship between predicted and actual prices.
+- The residuals are generally centered around zero, indicating no large overall bias.
+- The residual spread becomes larger for more expensive cars, and several outliers have
+  relatively large errors. This explains why RMSE is higher than MAE.
